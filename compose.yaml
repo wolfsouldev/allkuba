@@ -1,0 +1,16 @@
+services:
+  taller:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: file:/app/data/taller.db
+      TZ: America/Havana
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - taller-data:/app/data
+      - taller-storage:/app/storage
+volumes:
+  taller-data:
+  taller-storage:
