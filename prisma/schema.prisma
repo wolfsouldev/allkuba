@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  calculations    Calculation[]
+  documents       Document[]
+  movements       FinancialTransaction[]
+  id              String                 @id @default(cuid())
+  name            String
+  email           String                 @unique
+  emailVerified   Boolean                @default(false)
+  image           String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  username        String                 @unique
+  displayUsername String?
+  role            String                 @default("WORKER")
+  attachments     Attachment[]
+  sessions        Session[]
+  accounts        Account[]
+  history         OrderStatusHistory[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@index([identifier])
+}
+
+model Customer {
+  address String?
+  notes   String?
+  id      Int     @id @default(autoincrement())
+  name    String
+  phone   String?
+  orders  Order[]
+}
+
+model Order {
+  calculations     Calculation[]
+  documents        Document[]
+  movements        FinancialTransaction[]
+  number           Int                    @id @default(autoincrement())
+  requestKey       String                 @unique
+  customerId       Int
+  customer         Customer               @relation(fields: [customerId], references: [id])
+  currency         String
+  attachments      Attachment[]
+  installationDate String?
+  installed        Boolean                @default(false)
+  revision         Int                    @default(0)
+  status           String                 @default("PENDING")
+  due              String?
+  notes            String?
+  createdAt        DateTime               @default(now())
+  items            OrderItem[]
+  history          OrderStatusHistory[]
+  inventoryMoves   InventoryMove[]
+
+  @@index([customerId])
+  @@index([status, due])
+}
+
+model OrderItem {
+  widthMm         Int?
+  heightMm        Int?
+  unitCostMinor   BigInt?
+  sellerId        Int?
+  seller          Seller?      @relation(fields: [sellerId], references: [id])
+  commissionBps   Int          @default(0)
+  commissionKind  String       @default("PERCENT")
+  commissionMinor BigInt       @default(0)
+  supplies        LineSupply[]
+  productId       Int?
+  product         Product?     @relation(fields: [productId], references: [id])
+  id              Int          @id @default(autoincrement())
+  orderNumber     Int
+  order           Order        @relation(fields: [orderNumber], references: [number])
+  name            String
+  quantity        Int
+  unitPriceMinor  BigInt?
+
+  @@index([orderNumber])
+}
+
+model OrderStatusHistory {
+  id          Int      @id @default(autoincrement())
+  orderNumber Int
+  order       Order    @relation(fields: [orderNumber], references: [number])
+  status      String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([orderNumber])
+}
+
+model Product {
+  id             Int             @id @default(autoincrement())
+  name           String
+  category       String
+  description    String
+  currency       String
+  unitPriceMinor BigInt?
+  active         Boolean         @default(true)
+  items          OrderItem[]
+  supplies       ProductSupply[]
+}
+
+// Accesorios sugeridos por unidad de producto. Al elegir el producto en un pedido se copian
+// a la partida, donde pueden cambiarse sin afectar al catálogo.
+model ProductSupply {
+  productId   Int
+  accessoryId Int
+  perUnit     Int
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  accessory   Accessory @relation(fields: [accessoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, accessoryId])
+}
+
+model Attachment {
+  id          String   @id
+  orderNumber Int
+  order       Order    @relation(fields: [orderNumber], references: [number])
+  filename    String
+  mime        String
+  size        Int
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([orderNumber])
+}
+
+model FinancialTransaction {
+  receipt      Document?
+  id           Int                   @id @default(autoincrement())
+  key          String                @unique
+  kind         String
+  amountMinor  BigInt
+  currency     String
+  baseCurrency String                @default("USD")
+  baseRate     String?
+  baseMinor    BigInt?
+  orderNumber  Int?
+  order        Order?                @relation(fields: [orderNumber], references: [number])
+  orderRate    String?
+  orderMinor   BigInt?
+  category     String
+  method       String
+  description  String
+  day          String
+  createdAt    DateTime              @default(now())
+  userId       String
+  user         User                  @relation(fields: [userId], references: [id])
+  reversalOf   Int?                  @unique
+  original     FinancialTransaction? @relation("reversal", fields: [reversalOf], references: [id])
+  correction   FinancialTransaction? @relation("reversal")
+
+  @@index([orderNumber])
+  @@index([day, currency])
+}
+
+model Document {
+  inventoryMoves InventoryMove[]
+  id             String                @id
+  key            String                @unique
+  code           String                @unique
+  kind           String
+  orderNumber    Int?
+  order          Order?                @relation(fields: [orderNumber], references: [number])
+  paymentId      Int?                  @unique
+  payment        FinancialTransaction? @relation(fields: [paymentId], references: [id])
+  issuedAt       DateTime              @default(now())
+  userId         String
+  user           User                  @relation(fields: [userId], references: [id])
+  snapshot       String
+}
+
+model Sequence {
+  kind  String @id
+  value Int
+}
+
+model ManufacturingTemplate {
+  id       Int            @id @default(autoincrement())
+  name     String
+  verified Boolean        @default(false)
+  parts    TemplatePart[]
+}
+
+model TemplatePart {
+  id         Int                   @id @default(autoincrement())
+  templateId Int
+  template   ManufacturingTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name       String
+  ref        String
+  axis       String
+  divisor    Int
+  adjustment Float
+  quantity   Int
+  bar        Float
+  kerf       Float
+}
+
+model Calculation {
+  id          Int      @id @default(autoincrement())
+  orderNumber Int?
+  order       Order?   @relation(fields: [orderNumber], references: [number])
+  note        String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Seller {
+  id              Int         @id @default(autoincrement())
+  name            String
+  contact         String      @default("")
+  bps             Int         @default(0)
+  commissionKind  String      @default("PERCENT")
+  commissionMinor BigInt      @default(0)
+  active          Boolean     @default(true)
+  items           OrderItem[]
+}
+
+model Accessory {
+  id           Int             @id @default(autoincrement())
+  name         String          @unique
+  stock        Int             @default(0)
+  stockAlertAt Int?
+  supplies     LineSupply[]
+  products     ProductSupply[]
+  moves        InventoryMove[]
+}
+
+model LineSupply {
+  lineId      Int
+  accessoryId Int
+  perUnit     Int
+  line        OrderItem @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  accessory   Accessory @relation(fields: [accessoryId], references: [id])
+
+  @@id([lineId, accessoryId])
+}
+
+model InventoryMove {
+  id          Int       @id @default(autoincrement())
+  accessoryId Int
+  accessory   Accessory @relation(fields: [accessoryId], references: [id])
+  delta       Int
+  kind        String    @default("LEGACY")
+  stockAfter  Int?
+  requestKey  String?   @unique
+  reason      String
+  documentId  String?
+  document    Document? @relation(fields: [documentId], references: [id])
+  orderNumber Int?
+  order       Order?    @relation(fields: [orderNumber], references: [number])
+  actorId     String
+  createdAt   DateTime  @default(now())
+
+  @@unique([documentId, accessoryId])
+  @@index([createdAt, id])
+  @@index([orderNumber])
+}
