@@ -1,0 +1,377 @@
+/* Mobile workshop layout. Desktop tables and the existing sidebar stay intact. */
+.mobile-dock,
+.header-mobile-brand,
+.grid-mobile-label,
+.grid-mobile-controls {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mobile-header: 60px;
+    --mobile-dock: 60px;
+  }
+  html {
+    scroll-padding-top: calc(
+      var(--mobile-header) + env(safe-area-inset-top, 0px) + 10px
+    );
+  }
+  .app-shell {
+    padding-bottom: calc(
+      var(--mobile-dock) + env(safe-area-inset-bottom, 0px) + 8px
+    );
+  }
+  .app-shell > .content {
+    padding-inline: max(14px, env(safe-area-inset-left, 0px))
+      max(14px, env(safe-area-inset-right, 0px));
+    min-width: 0;
+  }
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: calc(var(--mobile-header) + env(safe-area-inset-top, 0px));
+    padding: calc(8px + env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px)) 8px
+      max(12px, env(safe-area-inset-left, 0px));
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .app-header .header-location {
+    display: none;
+  }
+  .app-header [data-sidebar="trigger"] {
+    margin: 0;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app-header .header-actions {
+    gap: 8px;
+  }
+  .app-header .primary {
+    padding-inline: 10px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .header-mobile-brand {
+    display: inline;
+    color: var(--ink);
+    font-weight: 720;
+    font-size: 16px;
+  }
+  .mobile-dock {
+    position: fixed;
+    z-index: 35;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: calc(var(--mobile-dock) + env(safe-area-inset-bottom, 0px));
+    padding: 4px max(8px, env(safe-area-inset-right, 0px))
+      calc(4px + env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
+    margin: 0;
+    background: var(--sheet);
+    border-top: 1px solid var(--line);
+    gap: 4px;
+  }
+  .mobile-dock a {
+    min-height: 48px;
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 2px;
+    font-size: 11px;
+    font-weight: 650;
+    border-radius: 7px;
+    text-decoration: none;
+  }
+  .mobile-dock a[aria-current="page"] {
+    background: var(--ground);
+    color: var(--accent);
+  }
+  .mobile-sidebar {
+    width: min(19rem, calc(100vw - 40px));
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mobile-sidebar-inner {
+    min-height: 0;
+  }
+  .mobile-sidebar [data-sidebar="header"] {
+    padding-right: 52px;
+  }
+  .mobile-sidebar > button {
+    top: max(10px, env(safe-area-inset-top, 0px));
+    right: 6px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .mobile-sidebar [data-sidebar="menu-button"] {
+    min-height: 44px;
+  }
+  .mobile-sidebar [data-sidebar="content"] {
+    overscroll-behavior: contain;
+  }
+  .mobile-sidebar .brand {
+    min-width: 0;
+    font-size: 19px;
+  }
+  .mobile-sidebar .brand img {
+    flex: none;
+  }
+
+  .grid-mobile-controls {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 var(--grid-gutter) 12px;
+    align-items: center;
+    gap: 8px;
+  }
+  .grid-mobile-controls .work-select {
+    flex: 1 1 138px;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+  }
+  .grid-mobile-controls > button:not(.work-select) {
+    padding-inline: 9px;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-scroll-hint {
+    display: none;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-scroll {
+    overflow: visible;
+  }
+  .data-grid[data-mobile-view="cards"] :is(table, tbody) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .data-grid[data-mobile-view="cards"] thead {
+    display: none;
+  }
+  .data-grid[data-mobile-view="cards"] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 11px var(--grid-gutter);
+    gap: 10px 12px;
+    align-items: start;
+  }
+  .data-grid[data-mobile-view="cards"] tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .data-grid[data-mobile-view="cards"] td {
+    display: block;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .data-grid[data-mobile-view="cards"] td:is(:first-child, .grid-actions) {
+    grid-column: 1/-1;
+  }
+  .data-grid[data-mobile-view="cards"] td:first-child .grid-cell {
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-actions > .grid-mobile-label {
+    display: none;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-mobile-label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--dim);
+    font-size: 12px;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-row-actions,
+  .data-grid[data-mobile-view="cards"] .inventory-row-controls {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    flex-direction: row;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-cell > a:only-child {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .data-grid[data-mobile-view="cards"] .grid-scroll:not(:has(tbody tr)) {
+    border-bottom: 0;
+  }
+  .grid-toolbar h2 {
+    scroll-margin-top: 6px;
+  }
+  .grid-search input {
+    font-size: 16px;
+  }
+  .grid-footer {
+    align-items: center;
+  }
+  .grid-footer > div {
+    gap: 6px;
+  }
+
+  .app-shell h1 {
+    font-size: clamp(29px, 7.9vw, 40px);
+    overflow-wrap: anywhere;
+  }
+  .sectionhead,
+  .row,
+  .filters {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .sectionhead > *,
+  .row > *,
+  .stats article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .filters label {
+    flex: 1 1 min(144px, 100%);
+    min-width: 0;
+  }
+  .filters > .work-select {
+    min-width: min(180px, 100%);
+    flex: 1 1 145px;
+  }
+  .filters input[type="date"],
+  .order-inputs input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .work-select {
+    min-height: 44px;
+  }
+  .work-options {
+    max-width: calc(100vw - 24px);
+  }
+  .work-options [role="option"] {
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+  .work-modal {
+    width: calc(100% - 18px);
+    max-height: calc(
+      100dvh - max(18px, env(safe-area-inset-top, 0px)) -
+        max(18px, env(safe-area-inset-bottom, 0px))
+    );
+  }
+  .work-modal-head > div,
+  .work-modal-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .work-modal-head,
+  .work-modal-footer {
+    flex: none;
+  }
+  .work-modal-body .pair > * {
+    min-width: 0;
+  }
+  .order-summary {
+    scroll-margin-top: 8px;
+  }
+  .order-demand table {
+    min-width: 0;
+    table-layout: fixed;
+    width: 100%;
+  }
+  .order-demand th,
+  .order-demand td {
+    padding: 8px 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .agenda a {
+    padding: 8px;
+    min-height: 44px;
+  }
+  .register .sectionhead a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .range-links a,
+  .inventory-tabs a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 390px) {
+  .header-mobile-brand {
+    font-size: 14px;
+  }
+  .work-modal .line {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-modal .line label {
+    min-width: 0;
+  }
+  .work-modal .line label:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 350px) {
+  .app-header .header-mobile-brand {
+    display: none;
+  }
+  .work-modal .pair > label {
+    flex-basis: 100%;
+  }
+  .order-inputs,
+  .bench-fields {
+    grid-template-columns: 1fr;
+  }
+  .bench-stations small {
+    font-size: 11px;
+  }
+  .grid-footer {
+    gap: 8px;
+  }
+}
+@media (max-width: 767px) and (max-height: 420px) and (orientation: landscape) {
+  .mobile-dock {
+    display: none;
+  }
+  .app-shell {
+    padding-bottom: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell :is(button, a),
+  .work-modal :is(button, a),
+  .login button {
+    touch-action: manipulation;
+  }
+  .login .folio {
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-inline: max(24px, env(safe-area-inset-left, 0px))
+      max(24px, env(safe-area-inset-right, 0px));
+  }
+  .login .access {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px))
+      max(24px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell:has(
+      :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+        textarea
+      ):focus
+    )
+    .mobile-dock {
+    visibility: hidden;
+  }
+}
