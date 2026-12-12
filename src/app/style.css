@@ -3446,3 +3446,21 @@ header {
 .order-grid-wrap {
   max-height: min(64dvh, 700px);
 }
+
+.order-profit-box {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+}
+.order-profit-total dt {
+  color: var(--ink);
+  font-weight: 650;
+}
+.order-profit-total dd {
+  font-size: 18px;
+  color: var(--accent);
+}
+.order-profit-total dd[data-neg] {
+  color: #b3402a;
+}
