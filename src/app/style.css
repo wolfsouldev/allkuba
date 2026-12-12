@@ -3194,3 +3194,16 @@ header {
   min-height: 56px;
   height: 56px;
 }
+.order-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+.order-toolbar label {
+  min-width: 160px;
+}
+.order-toolbar > small {
+  flex: 1 1 220px;
+  color: var(--dim);
+}
