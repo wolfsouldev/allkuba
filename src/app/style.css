@@ -3328,3 +3328,18 @@ header {
   color: var(--dim);
   align-self: center;
 }
+@media (min-width: 881px) {
+  .order-top {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+@media (max-width: 1180px) {
+  .order-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 880px) {
+  .order-grid-wrap {
+    max-height: none;
+  }
+}
