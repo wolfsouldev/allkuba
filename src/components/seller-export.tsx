@@ -33,3 +33,37 @@ export function SellerExport({
       description="Un bloque por vendedor con sus trabajos y pedidos, y el cuadro de liquidación al lado."
       trigger={
         <button type="button">
+          <FileSpreadsheet size={16} aria-hidden /> Excel por vendedor
+        </button>
+      }
+    >
+      <div className="control-form">
+        <div className="pair">
+          <label>
+            Desde
+            <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+          </label>
+          <label>
+            Hasta
+            <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+          </label>
+        </div>
+        <label>
+          Moneda
+          <FormSelect aria-label="Moneda" value={moneda} onChange={(e) => setMoneda(e.target.value)}>
+            {currencies.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </FormSelect>
+        </label>
+        <small>
+          Entran los pedidos creados en esas fechas (sin cancelados). Deja las fechas vacías para
+          incluir todos.
+        </small>
+        <a className="export-link" href={href} download>
+          <Download size={16} aria-hidden /> Descargar Excel
+        </a>
+      </div>
+    </WorkModal>
+  );
+}
