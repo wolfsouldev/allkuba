@@ -3169,3 +3169,17 @@ header {
     text-align: left;
   }
 }
+
+/* ---- Pedido: trabajos en tabla compacta ---- */
+.order-top {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.order-top .order-inputs {
+  grid-template-columns: minmax(0, 1fr);
+}
+.order-top .order-section-head {
+  padding: 11px 14px;
+}
