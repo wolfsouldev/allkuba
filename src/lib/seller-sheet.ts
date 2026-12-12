@@ -154,3 +154,32 @@ export async function sellerSheet(opts: {
   ws.getCell("F1").font = { italic: true, color: { argb: "FF8A949B" } };
   if (!groups.size) ws.getCell("A1").value = "No hay pedidos en este periodo.";
 
+  // Cuadro de liquidación a la derecha (I–K), en las mismas filas que la hoja original.
+  const sum = (refs: string[]) => (refs.length ? refs.join("+") : "0");
+  const cell = (ref: string, value: ExcelJS.CellValue, o: { fmt?: string; input?: boolean; bold?: boolean; label?: boolean } = {}) => {
+    const c = ws.getCell(ref);
+    c.value = value;
+    c.border = box;
+    c.font = { bold: o.bold || o.label, color: { argb: INK } };
+    c.numFmt = o.fmt ?? "#,##0.00";
+    c.alignment = { horizontal: o.label ? "left" : "right" };
+    if (o.label) c.fill = fill(SOFT);
+    if (o.input) c.fill = fill(INPUT);
+  };
+  cell("I2", "CANT ELEMENTO X " + opts.perElement, { label: true });
+  cell("J2", { formula: sum(totals.map((t) => t.qty)) }, { fmt: "0" });
+  cell("K2", { formula: `J2*${opts.perElement}` }, { input: true });
+  cell("I3", "TOTAL DE VENTA", { label: true });
+  cell("J3", { formula: sum(totals.map((t) => t.sale)) }, { bold: true });
+  cell("I4", "COBRADO EN ZELLE", { label: true });
+  cell("J4", plain(cobradoPor(opts, "Transferencia")));
+  cell("I5", "COBRADO EN EFECTIVO", { label: true });
+  cell("J5", plain(cobradoPor(opts, "Efectivo")));
+  cell("I6", "GANANCIA DE ZELLE", { label: true });
+  cell("J6", null, { input: true });
+  cell("I7", "TOTAL A PAGAR", { label: true });
+  cell("J7", { formula: "J3-K2" }, { bold: true });
+  const note = ws.getCell("I9");
+  note.value = "Celdas amarillas: editables. El resto se recalcula.";
+  note.font = { italic: true, size: 9, color: { argb: "FF8A949B" } };
+
