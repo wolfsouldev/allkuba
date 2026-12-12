@@ -931,15 +931,17 @@ function OrderSection({
   detail,
   icon,
   children,
+  wide = false,
 }: {
   number: string;
   title: string;
   detail: string;
   icon: ReactNode;
   children: ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <section className="order-section">
+    <section className={"order-section" + (wide ? " order-section-wide" : "")}>
       <div className="order-section-head">
         <span className="order-section-number">{number}</span>
         <div>
