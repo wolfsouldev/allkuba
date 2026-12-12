@@ -3244,3 +3244,35 @@ header {
   padding: 4px 8px;
   font-size: 13px;
 }
+.order-grid .og-n {
+  width: 34px;
+  text-align: center;
+  color: var(--accent);
+  font:
+    650 12px ui-monospace,
+    monospace;
+}
+.order-grid .og-num {
+  width: 78px;
+}
+.order-grid .og-money {
+  width: 118px;
+}
+.order-grid .og-seller {
+  width: 160px;
+}
+.order-grid .og-tools {
+  width: 92px;
+  white-space: nowrap;
+}
+.order-grid .og-desc {
+  min-width: 200px;
+}
+.order-grid .og-sub {
+  font-weight: 650;
+  text-align: right;
+  padding-inline: 8px;
+}
+.order-grid .og-money input {
+  text-align: right;
+}
