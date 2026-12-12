@@ -3424,3 +3424,25 @@ header {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   align-items: start;
 }
+.order-grid {
+  min-width: 1000px;
+}
+.order-grid .og-comm {
+  width: 170px;
+}
+.og-comm-cell {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 4px;
+}
+.og-comm-cell .work-select {
+  padding-inline: 6px;
+}
+.og-none {
+  display: block;
+  text-align: center;
+  color: var(--dim);
+}
+.order-grid-wrap {
+  max-height: min(64dvh, 700px);
+}
