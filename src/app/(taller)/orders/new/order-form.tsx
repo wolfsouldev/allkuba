@@ -774,6 +774,30 @@ export function OrderForm({
               </small>
             )}
           </div>
+          {admin && (
+            <dl className="order-profit-box">
+              <div>
+                <dt>Coste total</dt>
+                <dd>
+                  {totalCost === null ? "Faltan costes" : money(totalCost, currency)}
+                </dd>
+              </div>
+              <div>
+                <dt>Comisiones</dt>
+                <dd>{money(totalFees, currency)}</dd>
+              </div>
+              <div className="order-profit-total">
+                <dt>Ganancia estimada</dt>
+                <dd data-neg={profit !== null && profit < 0n ? "" : undefined}>
+                  {profit === null
+                    ? pending
+                      ? "Faltan precios"
+                      : "Faltan costes"
+                    : money(profit, currency)}
+                </dd>
+              </div>
+            </dl>
+          )}
           {admin && !initial && deposit !== null && deposit > 0n && (
             <dl>
               <div>
