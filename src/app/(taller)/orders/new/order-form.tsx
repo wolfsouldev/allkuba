@@ -390,24 +390,50 @@ export function OrderForm({
                       <td className="og-n">{n + 1}</td>
                       <td className="og-desc">
                         <input
-                          inputMode="decimal"
-                          pattern={moneyPattern}
-                          value={i.cost ?? ""}
-                          onChange={(e) =>
-                            patch(i.id, { cost: e.target.value })
-                          }
-                          placeholder="Opcional"
+                          required
+                          maxLength={180}
+                          data-desc={i.id}
+                          aria-label={"Descripción de la fila " + (n + 1)}
+                          value={i.name}
+                          onChange={(e) => update(i.id, "name", e.target.value)}
+                          placeholder="Ej. Puerta corrediza de aluminio"
                         />
-                      </label>
-                      <label>
-                        Vendedor
-                        <FormSelect
-                          aria-label={"Vendedor de partida " + (n + 1)}
-                          value={String(i.sellerId ?? "")}
-                          onChange={(e) => {
-                            const seller = sellerOptions.find(
-                              (s) => s.id === Number(e.target.value),
-                            );
+                      </td>
+                      <td className="og-num">
+                        <input
+                          disabled={!canAdd}
+                          required
+                          type="number"
+                          min="1"
+                          max="10000"
+                          aria-label={"Cantidad de la fila " + (n + 1)}
+                          value={i.quantity}
+                          onChange={(e) => update(i.id, "quantity", e.target.value)}
+                        />
+                      </td>
+                      <td className="og-num">
+                        <input
+                          type="number"
+                          min="1"
+                          max="100000"
+                          aria-label={"Ancho (mm) de la fila " + (n + 1)}
+                          value={i.widthMm ?? ""}
+                          onChange={(e) =>
+                            patch(i.id, {
+                              widthMm: e.target.value ? Number(e.target.value) : null,
+                            })
+                          }
+                          placeholder="mm"
+                        />
+                      </td>
+                      <td className="og-num">
+                        <input
+                          type="number"
+                          min="1"
+                          max="100000"
+                          aria-label={"Alto (mm) de la fila " + (n + 1)}
+                          value={i.heightMm ?? ""}
+                          onChange={(e) =>
                             patch(i.id, {
                               sellerId: seller?.id ?? null,
                               commissionBps: seller?.bps ?? 0,
