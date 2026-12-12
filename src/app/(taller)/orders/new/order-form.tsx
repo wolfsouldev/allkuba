@@ -548,46 +548,129 @@ export function OrderForm({
                           ) : (
                             <span className="og-none">—</span>
                           )}
-                        </>
+                        </td>
                       )}
-                    </>
-                  )}
-                </div>
-                {admin && <LineProfit line={i} currency={currency} />}
-                <ProductSuggestion
-                  line={i}
-                  product={products.find((p) => p.id === i.productId)}
-                  known={stockById}
-                  restore={(supplies) => patch(i.id, { supplies })}
-                />
-                <SupplyEditor
-                  accessories={accessories}
-                  value={i.supplies ?? []}
-                  onChange={(supplies) => patch(i.id, { supplies })}
-                  units={unitsIn(i)}
-                  required={requiredStock}
-                />
-              </fieldset>
-            ))}
+                      <td className="og-tools">
+                        <button
+                          type="button"
+                          className="og-more"
+                          aria-expanded={isOpen}
+                          aria-label={"Detalles de la fila " + (n + 1)}
+                          data-warn={lineShort || undefined}
+                          onClick={() => toggle(i.id)}
+                        >
+                          <Boxes size={15} aria-hidden />
+                          {nSupplies > 0 && <b>{nSupplies}</b>}
+                          {isOpen ? (
+                            <ChevronUp size={14} aria-hidden />
+                          ) : (
+                            <ChevronDown size={14} aria-hidden />
+                          )}
+                        </button>
+                        {canAdd && items.length > 1 && (
+                          <button
+                            type="button"
+                            className="og-del"
+                            aria-label={"Quitar fila " + (n + 1)}
+                            onClick={() => I((prev) => prev.filter((v) => v.id !== i.id))}
+                          >
+                            <Trash2 size={15} aria-hidden />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr className="og-extra">
+                        <td colSpan={admin ? 11 : 8}>
+                          <div className="og-extra-body">
+                            {admin && <LineProfit line={i} currency={currency} />}
+                            <ProductSuggestion
+                              line={i}
+                              product={products.find((p) => p.id === i.productId)}
+                              known={stockById}
+                              restore={(supplies) => patch(i.id, { supplies })}
+                            />
+                            <SupplyEditor
+                              accessories={accessories}
+                              value={i.supplies ?? []}
+                              onChange={(supplies) => patch(i.id, { supplies })}
+                              units={unitsIn(i)}
+                              required={requiredStock}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                );
+              })}
+              <tfoot>
+                <tr>
+                  <td />
+                  <td className="og-total-label">Total</td>
+                  <td className="og-num">{items.reduce((s, i) => s + unitsIn(i), 0)}</td>
+                  <td colSpan={admin ? 4 : 3} />
+                  <td className="og-money og-sub">
+                    {pending === items.length ? "Por valorar" : money(known, currency)}
+                  </td>
+                  <td colSpan={admin ? 3 : 1} />
+                </tr>
+              </tfoot>
+            </table>
           </div>
-          {canAdd && (
-            <button
-              type="button"
-              className="order-add-line"
-              disabled={items.length >= 100}
-              onClick={() => {
-                const item: Line = {
-                  id: seq.current++,
-                  name: "",
-                  quantity: "1",
-                  price: "",
-                  productId: null,
-                };
-                I((prev) => (prev.length < 100 ? [...prev, item] : prev));
-              }}
-            >
-              <Plus size={17} aria-hidden /> Añadir otra partida
-            </button>
+        </OrderSection>
+        <div className="order-top">
+        <OrderSection
+          number="02"
+          title="Cliente"
+          icon={<UserRound size={17} aria-hidden />}
+          detail="Selecciona un contacto del directorio o escribe uno nuevo."
+        >
+          {customers.length > 0 && (
+            <label>
+              Cliente del pedido
+              <FormSelect
+                aria-label="Cliente del pedido"
+                disabled={Boolean(initial)}
+                value={client}
+                onChange={(e) => C(e.target.value)}
+              >
+                <option value="">Registrar cliente nuevo</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                    {c.phone ? " · " + c.phone : ""}
+                  </option>
+                ))}
+              </FormSelect>
+            </label>
+          )}
+          {chosen ? (
+            <p className="order-contact">
+              <b>{chosen.name}</b>
+              <span>{chosen.phone || "Sin teléfono registrado"}</span>
+            </p>
+          ) : (
+            <div className="order-inputs">
+              <label>
+                Nombre del cliente
+                <input
+                  required
+                  maxLength={120}
+                  name="name"
+                  placeholder="Ej. Ana Martínez"
+                />
+              </label>
+              <label>
+                Teléfono <small>Opcional</small>
+                <input
+                  type="tel"
+                  name="phone"
+                  maxLength={60}
+                  placeholder="Número de contacto"
+                />
+              </label>
+            </div>
           )}
         </OrderSection>
 
