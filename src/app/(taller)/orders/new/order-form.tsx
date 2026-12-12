@@ -10,7 +10,7 @@ import {
 } from "@/lib/commission";
 import { CommissionFields } from "../../sellers/commission-fields";
 import { WorkModal } from "@/components/work-modal";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { saveOrder, editOrder, createOrderSeller } from "../actions";
 import { currencies, money, minor, orderSchema } from "@/lib/orders";
@@ -18,6 +18,8 @@ import {
   ArrowRight,
   Boxes,
   CalendarDays,
+  ChevronDown,
+  ChevronUp,
   CircleAlert,
   ClipboardList,
   Plus,
