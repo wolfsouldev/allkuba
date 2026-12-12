@@ -197,6 +197,30 @@ export function OrderForm({
     pending || totalCost === null ? null : known - totalCost - totalFees;
   const chosen = customers.find((c) => String(c.id) === client);
   const canAdd = !initial || admin;
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const toggle = (id: number) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const focusNew = useRef<number | null>(null);
+  function addBlank() {
+    const id = seq.current++;
+    focusNew.current = id;
+    I((prev) =>
+      prev.length < 100
+        ? [...prev, { id, name: "", quantity: "1", price: "", productId: null }]
+        : prev,
+    );
+  }
+  useEffect(() => {
+    if (focusNew.current === null) return;
+    document
+      .querySelector<HTMLInputElement>(`[data-desc="${focusNew.current}"]`)
+      ?.focus();
+    focusNew.current = null;
+  }, [items.length]);
   function addProduct(value: string) {
     const product = products.find((p) => p.id === Number(value));
     if (!product || !canAdd) return;
