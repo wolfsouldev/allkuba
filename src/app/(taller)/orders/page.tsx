@@ -2,7 +2,8 @@ import { DataTable } from "@/components/data-table";
 import { FormSelect } from "@/components/form-select";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { states, stateName, money, total } from "@/lib/orders";
+import { states, stateName, money, total, today, currencies } from "@/lib/orders";
+import { SellerExport } from "@/components/seller-export";
 
 import Link from "next/link";
 export default async function Page({
@@ -90,9 +91,16 @@ export default async function Page({
         actions={
           <>
             {u.role === "ADMIN" && (
-              <a href="/api/exports/pedidos" download>
-                Exportar a Excel
-              </a>
+              <>
+                <SellerExport
+                  from={today().slice(0, 8) + "01"}
+                  to={today()}
+                  currencies={[...currencies]}
+                />
+                <a href="/api/exports/pedidos" download>
+                  Exportar a Excel
+                </a>
+              </>
             )}
             <Link href="/orders/board">Ver calendario →</Link>
           </>
