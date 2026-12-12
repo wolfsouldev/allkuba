@@ -940,20 +940,6 @@ export function OrderForm({
         </form>
       </WorkModal>
     )}
-    {review && (
-      <WorkModal title="Revisar pedido" wide description="Confirma lo que se va a guardar. Puedes volver al formulario sin perder los datos."
-        onDismiss={() => { if (!busy) { setReview(null); E(""); } }}>
-        <OrderReview input={review} admin={admin} customer={chosen}
-          accessories={stockById} sellers={sellerOptions} shortages={shortages} />
-        {error && <p className="order-short-box" role="alert">{error}</p>}
-        <div className="order-review-actions">
-          <button type="button" disabled={busy} onClick={() => { setReview(null); E(""); }}>Volver a editar</button>
-          <button type="button" className="primary" disabled={busy} onClick={() => void persist(review)}>
-            {busy ? "Guardando…" : "Guardar pedido"}
-          </button>
-        </div>
-      </WorkModal>
-    )}
     </>
   );
 }
@@ -1032,103 +1018,5 @@ function LineProfit({ line: i, currency }: { line: Line; currency: string }) {
           : money(sale - cost * BigInt(unitsIn(i)) - fee, currency)}
       </b>
     </p>
-  );
-}
-
-function OrderReview({
-  input,
-  customer,
-  admin,
-  sellers,
-  accessories,
-  shortages,
-}: {
-  input: ReturnType<typeof orderSchema.parse>;
-  customer?: { name: string; phone: string | null };
-  admin: boolean;
-  sellers: { id: number; name: string }[];
-  accessories: Map<number, { name: string }>;
-  shortages: { id: number; name: string; qty: number }[];
-}) {
-  const format = (n: bigint | null, pending = "Por valorar") =>
-    n === null ? pending : money(n, input.currency);
-  const date = (day?: string) => day ? day.split("-").reverse().join("/") : "Sin fecha";
-  const parts = input.items.map((item) => {
-    const price = amount(item.price), unitCost = amount(item.cost);
-    const qty = BigInt(item.quantity);
-    const sale = price === null ? null : price * qty;
-    const cost = unitCost === null ? null : unitCost * qty;
-    const commission = lineCommission(item);
-    const fee = !item.sellerId ? 0n : commissionFee(commission, sale, item.quantity);
-    return { item, price, unitCost, sale, cost, fee,
-      profit: sale === null || cost === null || fee === null ? null : sale - cost - fee };
-  });
-  const sum = (field: "sale" | "cost" | "fee" | "profit") =>
-    parts.reduce<bigint | null>((total, part) => {
-      const value = part[field];
-      return total === null || value === null ? null : total + value;
-    }, 0n);
-  const sale = sum("sale"), advance = amount(input.advance) ?? 0n;
-  const balance = sale === null ? null : sale - advance;
-  return (
-    <div className="order-review">
-      <section className="order-part">
-        <h3>Cliente y entrega</h3>
-        <dl>
-          <div><dt>Cliente</dt><dd>{customer?.name ?? input.name}</dd></div>
-          <div><dt>Teléfono</dt><dd>{(customer ? customer.phone : input.phone) || "Sin teléfono"}</dd></div>
-          <div><dt>Entrega</dt><dd>{date(input.due)}</dd></div>
-          <div><dt>Instalación</dt><dd>{date(input.installationDate)}{input.installed ? " · completada" : ""}</dd></div>
-        </dl>
-        {input.notes && <p><b>Notas:</b> {input.notes}</p>}
-      </section>
-      <section>
-        <h3>Trabajos del pedido</h3>
-        <ol className="order-review-parts">
-          {parts.map(({ item, price, unitCost, sale, cost, fee, profit }, index) => (
-            <li key={index} className="order-part">
-              <h4>{index + 1}. {item.name}</h4>
-              <small>{item.quantity} ud.{(item.widthMm || item.heightMm) && (
-                <> · {item.widthMm ?? "—"} × {item.heightMm ?? "—"} mm (ancho × alto)</>
-              )}</small>
-              <dl>
-                <div><dt>Precio unitario</dt><dd>{format(price)}</dd></div>
-                <div><dt>Subtotal de venta</dt><dd>{format(sale)}</dd></div>
-                {admin && <>
-                  <div><dt>Coste unitario</dt><dd>{format(unitCost, "Pendiente")}</dd></div>
-                  <div><dt>Coste de la partida</dt><dd>{format(cost, "Pendiente")}</dd></div>
-                  <div><dt>Vendedor</dt><dd>{sellers.find((s) => s.id === item.sellerId)?.name ?? "Venta directa"}</dd></div>
-                  <div><dt>Comisión ({commissionLabel(lineCommission(item), input.currency)})</dt><dd>{format(fee)}</dd></div>
-                  <div><dt>Ganancia estimada</dt><dd>{format(profit, "Falta precio o coste")}</dd></div>
-                </>}
-              </dl>
-              {item.supplies.length > 0 && (
-                <small><b>Accesorios:</b> {item.supplies.map(({ accessoryId, perUnit }) =>
-                  `${accessories.get(accessoryId)?.name ?? "Accesorio"}: ${perUnit * item.quantity} ud.`
-                ).join(" · ")}</small>
-              )}
-            </li>
-          ))}
-        </ol>
-        {shortages.length > 0 && (
-          <p className="order-short-box"><b>Faltantes para facturar:</b> {shortages.map((s) => `${s.name}: ${s.qty} ud.`).join(" · ")}.</p>
-        )}
-      </section>
-      <section className="order-part">
-        <h3>Totales en {input.currency}</h3>
-        <dl>
-          <div><dt>Total de venta</dt><dd>{format(sale)}</dd></div>
-          {admin && <>
-            <div><dt>Coste total</dt><dd>{format(sum("cost"), "Costes pendientes")}</dd></div>
-            <div><dt>Comisiones a vendedores</dt><dd>{format(sum("fee"))}</dd></div>
-            <div><dt>Ganancia estimada del taller</dt><dd>{format(sum("profit"), "Faltan precios o costes")}</dd></div>
-            <div><dt>Anticipo{advance > 0n ? " · " + input.method : ""}</dt><dd>{format(advance)}</dd></div>
-            <div><dt>{balance !== null && balance < 0n ? "Saldo a favor" : "Saldo por cobrar"}</dt>
-              <dd>{format(balance !== null && balance < 0n ? -balance : balance)}</dd></div>
-          </>}
-        </dl>
-        {admin && <small>Ganancia estimada = venta − costes indicados − comisiones. El anticipo reduce el saldo por cobrar, no la ganancia.</small>}
-      </section>
-    </div>
   );
 }
