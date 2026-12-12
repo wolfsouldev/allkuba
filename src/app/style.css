@@ -3183,3 +3183,14 @@ header {
 .order-top .order-section-head {
   padding: 11px 14px;
 }
+.order-top .order-section-head h2 {
+  font-size: 16px;
+}
+.order-top .order-section-body {
+  padding: 12px 14px;
+  gap: 10px;
+}
+.order-top textarea {
+  min-height: 56px;
+  height: 56px;
+}
