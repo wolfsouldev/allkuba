@@ -148,7 +148,6 @@ export function OrderForm({
     [due, setDue] = useState(initial?.due || ""),
     [busy, B] = useState(false),
     [error, E] = useState("");
-  const [review, setReview] = useState<ReturnType<typeof orderSchema.parse> | null>(null);
   const [sellerLine, setSellerLine] = useState<number | null>(null);
   const [newSellers, setNewSellers] = useState<typeof sellers>([]);
   const [sellerBusy, setSellerBusy] = useState(false);
@@ -278,7 +277,7 @@ export function OrderForm({
       className={"order-workspace" + (initial ? " order-workspace-edit" : "")}
       onSubmit={(e) => {
         e.preventDefault();
-        if (busy || review || sellerLine !== null) return;
+        if (busy || sellerLine !== null) return;
         E("");
         const f = new FormData(e.currentTarget);
         key.current ||= crypto.randomUUID();
@@ -301,9 +300,9 @@ export function OrderForm({
           E("Revisa el nombre del cliente, los trabajos, los importes y las fechas.");
           return;
         }
-        if (initial) void persist(parsed.data);
-        else if (deposit === 0n) E("Deja el anticipo vacío o introduce un importe mayor que cero.");
-        else setReview(parsed.data);
+        if (!initial && deposit === 0n)
+          E("Deja el anticipo vacío o introduce un importe mayor que cero.");
+        else void persist(parsed.data);
       }}
     >
       <div className="order-fields">
