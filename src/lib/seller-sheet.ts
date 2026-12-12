@@ -43,3 +43,58 @@ function cobradoPor(opts: { orders: SheetOrder[]; currency: string }, method: st
     );
 }
 
+export async function sellerSheet(opts: {
+  currency: string;
+  from: string | null;
+  to: string | null;
+  perElement: number;
+  orders: SheetOrder[];
+}) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Allkuba Manager";
+  const ws = wb.addWorksheet("Hoja1", {
+    views: [{ showGridLines: true }],
+    pageSetup: { orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+  });
+  // Misma estructura que la hoja original: A–E datos, F notas, I–K liquidación.
+  ws.columns = [
+    { width: 7 },
+    { width: 24 },
+    { width: 15 },
+    { width: 11 },
+    { width: 9 },
+    { width: 16 },
+    { width: 3 },
+    { width: 3 },
+    { width: 24 },
+    { width: 13 },
+    { width: 13 },
+  ];
+  const fill = (argb: string) => ({ type: "pattern" as const, pattern: "solid" as const, fgColor: { argb } });
+
+  type Row = { qty: number; name: string; size: string; total: bigint | null; order: number };
+  const groups = new Map<string, Row[]>();
+  const fees = new Map<string, bigint>();
+  for (const o of opts.orders)
+    for (const i of o.items) {
+      const key = i.seller ?? "VENTA DIRECTA";
+      const total = i.unitPriceMinor === null ? null : i.unitPriceMinor * BigInt(i.quantity);
+      (groups.get(key) ?? groups.set(key, []).get(key)!).push({
+        qty: i.quantity,
+        name: i.name.toUpperCase(),
+        size: i.widthMm || i.heightMm ? meters(i.widthMm) + " X " + meters(i.heightMm) : "",
+        total,
+        order: o.number,
+      });
+      if (i.seller && total !== null)
+        fees.set(
+          key,
+          (fees.get(key) ?? 0n) +
+            (commissionFee(
+              { kind: i.commissionKind as "PERCENT", bps: i.commissionBps, minor: i.commissionMinor },
+              total,
+              i.quantity,
+            ) ?? 0n),
+        );
+    }
+
