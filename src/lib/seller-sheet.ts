@@ -33,3 +33,13 @@ const meters = (mm: number | null) => (mm ? (mm / 1000).toFixed(2) : "—");
  * Hoja de trabajo por vendedor: un bloque por vendedor (CANT, ELEMENTO, MEDIDA, PRECIO, ORDEN)
  * con su total, y a la derecha el cuadro de liquidación con fórmulas que se recalculan.
  */
+function cobradoPor(opts: { orders: SheetOrder[]; currency: string }, method: string) {
+  return opts.orders
+    .flatMap((o) => o.movements)
+    .filter((m) => m.currency === opts.currency && m.method === method)
+    .reduce(
+      (a, m) => (m.kind === "REFUND" ? a - m.amountMinor : m.kind === "PAYMENT" ? a + m.amountMinor : a),
+      0n,
+    );
+}
+
