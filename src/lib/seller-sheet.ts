@@ -98,3 +98,59 @@ export async function sellerSheet(opts: {
         );
     }
 
+  // Bloques apilados: nombre del vendedor, cabecera, filas y total (como en la hoja original).
+  let r = 1;
+  const totals: { qty: string; sale: string }[] = [];
+  const summaryRows: { name: string; qtyRef: string; saleRef: string; fee: bigint }[] = [];
+  for (const [seller, rows] of groups) {
+    ws.mergeCells(`A${r}:E${r}`);
+    const head = ws.getCell(`A${r}`);
+    head.value = seller.toUpperCase();
+    head.font = { bold: true, size: 14, color: { argb: "FFFFFFFF" } };
+    head.fill = fill(ACCENT);
+    head.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(r).height = 22;
+    r++;
+    ["CANT", "ELEMENTO", "MEDIDA", "PRECIO", "ORDEN"].forEach((h, c) => {
+      const cell = ws.getCell(r, c + 1);
+      cell.value = h;
+      cell.font = { bold: true, color: { argb: INK } };
+      cell.fill = fill(SOFT);
+      cell.border = box;
+      cell.alignment = { horizontal: "center" };
+    });
+    r++;
+    const first = r;
+    rows.sort((a, b) => a.order - b.order);
+    rows.forEach((x, n) => {
+      [x.qty, x.name, x.size, x.total === null ? null : plain(x.total), x.order].forEach((v, c) => {
+        const cell = ws.getCell(r, c + 1);
+        cell.value = v;
+        cell.border = box;
+        if (n % 2) cell.fill = fill(ZEBRA);
+        cell.alignment = { horizontal: c === 1 ? "left" : "center" };
+      });
+      ws.getCell(r, 4).numFmt = "#,##0.00";
+      const note = ws.getCell(r, 6);
+      note.border = box;
+      r++;
+    });
+    const last = r - 1;
+    ws.getCell(r, 1).value = { formula: `SUM(A${first}:A${last})` };
+    ws.getCell(r, 4).value = { formula: `SUM(D${first}:D${last})` };
+    ws.getCell(r, 4).numFmt = "#,##0.00";
+    for (const c of [1, 2, 3, 4, 5]) {
+      const cell = ws.getCell(r, c);
+      cell.font = { bold: true, color: { argb: INK } };
+      cell.fill = fill(SOFT);
+      cell.border = box;
+      cell.alignment = { horizontal: "center" };
+    }
+    totals.push({ qty: `A${r}`, sale: `D${r}` });
+    summaryRows.push({ name: seller, qtyRef: `A${r}`, saleRef: `D${r}`, fee: fees.get(seller) ?? 0n });
+    r += 3;
+  }
+  ws.getCell("F1").value = "NOTAS";
+  ws.getCell("F1").font = { italic: true, color: { argb: "FF8A949B" } };
+  if (!groups.size) ws.getCell("A1").value = "No hay pedidos en este periodo.";
+
