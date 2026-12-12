@@ -3276,3 +3276,32 @@ header {
 .order-grid .og-money input {
   text-align: right;
 }
+.order-grid tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: var(--ground);
+  font-weight: 650;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+.order-grid .og-total-label {
+  text-align: right;
+  color: var(--dim);
+}
+.order-grid .og-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0 7px;
+  margin-inline-end: 3px;
+  justify-content: center;
+}
+.order-grid .og-more[data-warn] {
+  border-color: #b36a29;
+  color: #b36a29;
+}
+.order-grid tbody[data-open] .og-row td {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
