@@ -435,30 +435,40 @@ export function OrderForm({
                           value={i.heightMm ?? ""}
                           onChange={(e) =>
                             patch(i.id, {
-                              sellerId: seller?.id ?? null,
-                              commissionBps: seller?.bps ?? 0,
-                              commissionKind: seller?.kind ?? "PERCENT",
-                              commissionFixed: seller?.fixed ?? "",
-                            });
+                              heightMm: e.target.value ? Number(e.target.value) : null,
+                            })
+                          }
+                          placeholder="mm"
+                        />
+                      </td>
+                      <td className="og-money">
+                        <input
+                          disabled={!canAdd}
+                          inputMode="decimal"
+                          pattern={moneyPattern}
+                          aria-label={"Precio por unidad de la fila " + (n + 1)}
+                          value={i.price}
+                          onChange={(e) => update(i.id, "price", e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && canAdd && n === items.length - 1) {
+                              e.preventDefault();
+                              addBlank();
+                            }
                           }}
-                        >
-                          <option value="">Venta directa</option>
-                          {sellerOptions
-                            .filter((s) => s.active || s.id === i.sellerId)
-                            .map((s) => (
-                              <option value={s.id} key={s.id}>
-                                {s.name}
-                              </option>
-                            ))}
-                        </FormSelect>
-                      </label>
-                      {!initial && (
-                        <button type="button" className="order-add-line" onClick={() => {
-                          setSellerError("");
-                          setSellerLine(i.id);
-                        }}>
-                          <Plus size={16} aria-hidden /> Crear vendedor
-                        </button>
+                          placeholder="Por valorar"
+                        />
+                      </td>
+                      {admin && (
+                        <td className="og-money">
+                          <input
+                            inputMode="decimal"
+                            pattern={moneyPattern}
+                            aria-label={"Coste por unidad de la fila " + (n + 1)}
+                            value={i.cost ?? ""}
+                            onChange={(e) => patch(i.id, { cost: e.target.value })}
+                            placeholder="Coste"
+                          />
+                        </td>
                       )}
                       {i.sellerId && (
                         <>
