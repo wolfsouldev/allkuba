@@ -470,59 +470,83 @@ export function OrderForm({
                           />
                         </td>
                       )}
-                      {i.sellerId && (
-                        <>
-                          <label>
-                            Tipo de comisión
-                            <FormSelect
-                              aria-label={"Tipo de comisión de partida " + (n + 1)}
-                              value={i.commissionKind ?? "PERCENT"}
-                              onChange={(e) =>
-                                patch(i.id, {
-                                  commissionKind: e.target.value as CommissionKind,
-                                })
+                      <td className="og-money og-sub">{money(subtotals[n], currency)}</td>
+                      {admin && (
+                        <td className="og-seller">
+                          <FormSelect
+                            aria-label={"Vendedor de la fila " + (n + 1)}
+                            value={String(i.sellerId ?? "")}
+                            onChange={(e) => {
+                              if (e.target.value === "new") {
+                                setSellerError("");
+                                setSellerLine(i.id);
+                                return;
                               }
-                            >
-                              {Object.entries(commissionKinds).map(([k, v]) => (
-                                <option key={k} value={k}>
-                                  {v}
+                              const seller = sellerOptions.find(
+                                (s) => s.id === Number(e.target.value),
+                              );
+                              patch(i.id, {
+                                sellerId: seller?.id ?? null,
+                                commissionBps: seller?.bps ?? 0,
+                                commissionKind: !seller || seller.kind === "PERCENT" ? "FIXED" : seller.kind,
+                                commissionFixed: seller?.fixed ?? "",
+                              });
+                            }}
+                          >
+                            <option value="">Venta directa</option>
+                            {sellerOptions
+                              .filter((s) => s.active || s.id === i.sellerId)
+                              .map((s) => (
+                                <option value={s.id} key={s.id}>
+                                  {s.name}
                                 </option>
                               ))}
-                            </FormSelect>
-                          </label>
-                          {(i.commissionKind ?? "PERCENT") === "PERCENT" ? (
-                            <label>
-                              Comisión sobre venta (%)
-                              <input
-                                type="number"
-                                min="0"
-                                max="100"
-                                step=".01"
-                                value={(i.commissionBps ?? 0) / 100}
+                            {!initial && <option value="new">+ Crear vendedor…</option>}
+                          </FormSelect>
+                        </td>
+                      )}
+                      {admin && (
+                        <td className="og-comm">
+                          {i.sellerId ? (
+                            <div className="og-comm-cell">
+                              <FormSelect
+                                aria-label={"Tipo de comisión de la fila " + (n + 1)}
+                                value={i.commissionKind ?? "FIXED"}
                                 onChange={(e) =>
-                                  patch(i.id, {
-                                    commissionBps: Math.round(
-                                      100 * Number(e.target.value),
-                                    ),
-                                  })
+                                  patch(i.id, { commissionKind: e.target.value as CommissionKind })
                                 }
-                              />
-                            </label>
+                              >
+                                <option value="PERCENT">%</option>
+                                <option value="FIXED">Fijo</option>
+                                <option value="PER_UNIT">Por ud.</option>
+                              </FormSelect>
+                              {(i.commissionKind ?? "FIXED") === "PERCENT" ? (
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step=".01"
+                                  aria-label={"Comisión (%) de la fila " + (n + 1)}
+                                  value={(i.commissionBps ?? 0) / 100}
+                                  onChange={(e) =>
+                                    patch(i.id, {
+                                      commissionBps: Math.round(100 * Number(e.target.value)),
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <input
+                                  inputMode="decimal"
+                                  pattern={moneyPattern}
+                                  aria-label={"Comisión fija de la fila " + (n + 1)}
+                                  value={i.commissionFixed ?? ""}
+                                  onChange={(e) => patch(i.id, { commissionFixed: e.target.value })}
+                                  placeholder="0,00"
+                                />
+                              )}
+                            </div>
                           ) : (
-                            <label>
-                              {i.commissionKind === "FIXED"
-                                ? `Monto fijo por partida (${currency})`
-                                : `Monto fijo por unidad (${currency})`}
-                              <input
-                                inputMode="decimal"
-                                pattern={moneyPattern}
-                                value={i.commissionFixed ?? ""}
-                                onChange={(e) =>
-                                  patch(i.id, { commissionFixed: e.target.value })
-                                }
-                                placeholder="Ej. 15,00"
-                              />
-                            </label>
+                            <span className="og-none">—</span>
                           )}
                         </>
                       )}
