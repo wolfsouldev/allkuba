@@ -309,61 +309,7 @@ export function OrderForm({
       <div className="order-fields">
         <OrderSection
           number="01"
-          title="Cliente"
-          icon={<UserRound size={17} aria-hidden />}
-          detail="Selecciona un contacto del directorio o escribe uno nuevo."
-        >
-          {customers.length > 0 && (
-            <label>
-              Cliente del pedido
-              <FormSelect
-                aria-label="Cliente del pedido"
-                disabled={Boolean(initial)}
-                value={client}
-                onChange={(e) => C(e.target.value)}
-              >
-                <option value="">Registrar cliente nuevo</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.phone ? " · " + c.phone : ""}
-                  </option>
-                ))}
-              </FormSelect>
-            </label>
-          )}
-          {chosen ? (
-            <p className="order-contact">
-              <b>{chosen.name}</b>
-              <span>{chosen.phone || "Sin teléfono registrado"}</span>
-            </p>
-          ) : (
-            <div className="order-inputs">
-              <label>
-                Nombre del cliente
-                <input
-                  required
-                  maxLength={120}
-                  name="name"
-                  placeholder="Ej. Ana Martínez"
-                />
-              </label>
-              <label>
-                Teléfono <small>Opcional</small>
-                <input
-                  type="tel"
-                  name="phone"
-                  maxLength={60}
-                  placeholder="Número de contacto"
-                />
-              </label>
-            </div>
-          )}
-        </OrderSection>
-
-        <OrderSection
-          number="02"
-          title="Trabajos y accesorios"
+          title="Trabajos del pedido"
           icon={<Ruler size={17} aria-hidden />}
           detail="Una fila por trabajo. Pulsa Intro en el precio para añadir otra fila; los accesorios se abren con el botón de la caja."
           wide
@@ -414,106 +360,35 @@ export function OrderForm({
               Medidas en mm (ancho × alto).
             </small>
           </div>
-          <small>
-            Los importes están en {currency}. Cambiar la moneda no convierte los
-            importes escritos.
-          </small>
-          <div className="order-lines">
-            {items.map((i, n) => (
-              <fieldset key={i.id} className="order-part">
-                <legend>Partida {String(n + 1).padStart(2, "0")}</legend>
-                <div className="order-part-head">
-                  <span className="order-part-title">
-                    {i.name.trim() || "Trabajo sin nombre"}
-                  </span>
-                  <span className="order-line-price">
-                    {money(subtotals[n], currency)}
-                  </span>
-                  {canAdd && items.length > 1 && (
-                    <button
-                      type="button"
-                      className="order-icon"
-                      aria-label={"Quitar partida " + (n + 1)}
-                      onClick={() =>
-                        I((prev) => prev.filter((v) => v.id !== i.id))
-                      }
-                    >
-                      <Trash2 size={17} aria-hidden />
-                    </button>
-                  )}
-                </div>
-                <div className="order-inputs order-part-fields">
-                  <label className="order-span">
-                    Descripción del trabajo
-                    <input
-                      required
-                      maxLength={180}
-                      value={i.name}
-                      onChange={(e) => update(i.id, "name", e.target.value)}
-                      placeholder="Ej. Puerta corrediza de aluminio"
-                    />
-                  </label>
-                  <label>
-                    Cantidad
-                    <input
-                      disabled={!canAdd}
-                      required
-                      type="number"
-                      min="1"
-                      max="10000"
-                      value={i.quantity}
-                      onChange={(e) => update(i.id, "quantity", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Precio por unidad ({currency})
-                    <input
-                      disabled={!canAdd}
-                      inputMode="decimal"
-                      pattern={moneyPattern}
-                      value={i.price}
-                      onChange={(e) => update(i.id, "price", e.target.value)}
-                      placeholder="Por valorar"
-                    />
-                  </label>
-                  <label>
-                    Ancho (mm)
-                    <input
-                      type="number"
-                      min="1"
-                      max="100000"
-                      value={i.widthMm ?? ""}
-                      onChange={(e) =>
-                        patch(i.id, {
-                          widthMm: e.target.value
-                            ? Number(e.target.value)
-                            : null,
-                        })
-                      }
-                      placeholder="Opcional"
-                    />
-                  </label>
-                  <label>
-                    Alto (mm)
-                    <input
-                      type="number"
-                      min="1"
-                      max="100000"
-                      value={i.heightMm ?? ""}
-                      onChange={(e) =>
-                        patch(i.id, {
-                          heightMm: e.target.value
-                            ? Number(e.target.value)
-                            : null,
-                        })
-                      }
-                      placeholder="Opcional"
-                    />
-                  </label>
-                  {admin && (
-                    <>
-                      <label>
-                        Coste por unidad ({currency})
+          <div className="order-grid-wrap">
+            <table className="order-grid">
+              <thead>
+                <tr>
+                  <th className="og-n">#</th>
+                  <th className="og-desc">Descripción</th>
+                  <th className="og-num">Cant.</th>
+                  <th className="og-num">Ancho</th>
+                  <th className="og-num">Alto</th>
+                  <th className="og-money">Precio u.</th>
+                  {admin && <th className="og-money">Coste u.</th>}
+                  <th className="og-money">Subtotal</th>
+                  {admin && <th className="og-seller">Vendedor</th>}
+                  {admin && <th className="og-comm">Comisión</th>}
+                  <th className="og-tools" aria-label="Acciones" />
+                </tr>
+              </thead>
+              {items.map((i, n) => {
+                const isOpen = expanded.has(i.id);
+                const nSupplies = i.supplies?.length ?? 0;
+                const lineShort = (i.supplies ?? []).some((s) => {
+                  const a = stockById.get(s.accessoryId);
+                  return a && (requiredStock.get(s.accessoryId) ?? 0) > a.stock;
+                });
+                return (
+                  <tbody key={i.id} data-open={isOpen || undefined}>
+                    <tr className="og-row">
+                      <td className="og-n">{n + 1}</td>
+                      <td className="og-desc">
                         <input
                           inputMode="decimal"
                           pattern={moneyPattern}
@@ -743,6 +618,7 @@ export function OrderForm({
             )}
           </OrderSection>
         )}
+        </div>
       </div>
 
       <section
