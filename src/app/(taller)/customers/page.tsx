@@ -3,12 +3,26 @@ import { DataTable } from "@/components/data-table";
 import { CustomerForm } from "./form";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { money, total, stateName } from "@/lib/orders";
 import Link from "next/link";
 export default async function Page() {
   await currentUser();
   const rows = await db.customer.findMany({
     orderBy: { name: "asc" },
-    include: { orders: { select: { number: true } } },
+    include: {
+      orders: {
+        orderBy: { number: "desc" },
+        select: {
+          number: true,
+          status: true,
+          due: true,
+          currency: true,
+          createdAt: true,
+          items: { select: { name: true, quantity: true, unitPriceMinor: true } },
+          movements: { select: { kind: true, orderMinor: true } },
+        },
+      },
+    },
   });
   return (
     <>
