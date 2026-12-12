@@ -183,3 +183,29 @@ export async function sellerSheet(opts: {
   note.value = "Celdas amarillas: editables. El resto se recalcula.";
   note.font = { italic: true, size: 9, color: { argb: "FF8A949B" } };
 
+  // Hoja 2: resumen por vendedor.
+  const rs = wb.addWorksheet("Resumen por vendedor", { views: [{ showGridLines: false, state: "frozen", ySplit: 1 }] });
+  rs.columns = [{ width: 28 }, { width: 14 }, { width: 16 }, { width: 18 }];
+  ["VENDEDOR", "ELEMENTOS", "TOTAL VENTA", "COMISIÓN"].forEach((h, c) => {
+    const cell = rs.getCell(1, c + 1);
+    cell.value = h;
+    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: INK } };
+    cell.alignment = { horizontal: c ? "center" : "left" };
+  });
+  summaryRows.forEach((s, n) => {
+    const row = n + 2;
+    rs.getCell(row, 1).value = s.name;
+    rs.getCell(row, 2).value = { formula: `'Hoja1'!${s.qtyRef}` };
+    rs.getCell(row, 3).value = { formula: `'Hoja1'!${s.saleRef}` };
+    rs.getCell(row, 4).value = plain(s.fee);
+    for (let c = 1; c <= 4; c++) {
+      const cell = rs.getCell(row, c);
+      cell.border = box;
+      if (n % 2) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: ZEBRA } };
+      if (c > 1) cell.alignment = { horizontal: "center" };
+    }
+    rs.getCell(row, 3).numFmt = rs.getCell(row, 4).numFmt = "#,##0.00";
+  });
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
