@@ -183,6 +183,18 @@ export function OrderForm({
   const pending = subtotals.filter((v) => v === null).length;
   const deposit = amount(advance);
   const balance = pending ? null : known - (deposit ?? 0n);
+  const totalCost = items.reduce<bigint | null>((acc, i) => {
+    const c = amount(i.cost);
+    return acc === null || c === null ? null : acc + c * BigInt(unitsIn(i));
+  }, 0n);
+  const totalFees = items.reduce<bigint>((acc, i, n) => {
+    const sale = subtotals[n];
+    return !i.sellerId || sale === null
+      ? acc
+      : acc + (commissionFee(lineCommission(i), sale, unitsIn(i)) ?? 0n);
+  }, 0n);
+  const profit =
+    pending || totalCost === null ? null : known - totalCost - totalFees;
   const chosen = customers.find((c) => String(c.id) === client);
   const canAdd = !initial || admin;
   function addProduct(value: string) {
