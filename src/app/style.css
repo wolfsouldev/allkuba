@@ -3220,3 +3220,27 @@ header {
   border-spacing: 0;
   font-size: 13px;
 }
+.order-grid th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 6px;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 650;
+}
+.order-grid td {
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.order-grid td input,
+.order-grid td .work-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
