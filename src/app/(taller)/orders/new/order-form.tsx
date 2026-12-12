@@ -365,11 +365,12 @@ export function OrderForm({
           number="02"
           title="Trabajos y accesorios"
           icon={<Ruler size={17} aria-hidden />}
-          detail="Añade una partida por cada trabajo. Introduce primero el ancho y después el alto."
+          detail="Una fila por trabajo. Pulsa Intro en el precio para añadir otra fila; los accesorios se abren con el botón de la caja."
+          wide
         >
-          <div className="order-inputs">
+          <div className="order-toolbar">
             <label>
-              Moneda del pedido
+              Moneda
               <FormSelect
                 aria-label="Moneda del pedido"
                 disabled={!!initial && !admin}
@@ -398,6 +399,20 @@ export function OrderForm({
                 </FormSelect>
               </label>
             )}
+            {canAdd && (
+              <button
+                type="button"
+                className="order-add-line"
+                disabled={items.length >= 100}
+                onClick={addBlank}
+              >
+                <Plus size={16} aria-hidden /> Añadir fila
+              </button>
+            )}
+            <small>
+              Importes en {currency}. Cambiar la moneda no convierte lo escrito.
+              Medidas en mm (ancho × alto).
+            </small>
           </div>
           <small>
             Los importes están en {currency}. Cambiar la moneda no convierte los
