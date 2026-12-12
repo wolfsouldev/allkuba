@@ -43,6 +43,15 @@ export default async function Home() {
       <p className="eyebrow">OPERACIONES / INICIO</p>
       <h1>Resumen del taller</h1>
       <p className="sub">Tus trabajos y entregas, de un vistazo.</p>
+      {user.role === "ADMIN" && (
+        <div className="home-actions">
+          <SellerExport
+            from={today().slice(0, 8) + "01"}
+            to={today()}
+            currencies={[...currencies]}
+          />
+        </div>
+      )}
       <section className="stats">
         {[
           {
