@@ -52,16 +52,74 @@ export default async function Page() {
               search: c.orders.map((o) => "#" + o.number).join(" "),
               view: c.orders.length ? (
                 <WorkModal
+                  wide
                   title={"Pedidos de " + c.name}
                   label={c.orders.length + " pedidos"}
                 >
-                  <div className="modal-order-links">
-                    {c.orders.map((o) => (
-                      <Link key={o.number} href={"/orders/" + o.number}>
-                        #{o.number}　
-                      </Link>
-                    ))}
-                  </div>
+                  <ul className="customer-orders">
+                    {c.orders.map((o) => {
+                      const sum = total(o.items);
+                      const paid = o.movements.reduce(
+                        (a, m) =>
+                          m.orderMinor === null
+                            ? a
+                            : m.kind === "REFUND"
+                              ? a - m.orderMinor
+                              : m.kind === "PAYMENT"
+                                ? a + m.orderMinor
+                                : a,
+                        0n,
+                      );
+                      return (
+                        <li key={o.number}>
+                          <div className="co-head">
+                            <Link href={"/orders/" + o.number}>
+                              Pedido #{o.number}
+                            </Link>
+                            <span className={"badge " + o.status}>
+                              {stateName(o.status)}
+                            </span>
+                          </div>
+                          <p className="co-items">
+                            {o.items
+                              .slice(0, 4)
+                              .map((i) => i.quantity + " × " + i.name)
+                              .join(" · ")}
+                            {o.items.length > 4 &&
+                              " · +" + (o.items.length - 4) + " más"}
+                          </p>
+                          <dl className="co-figures">
+                            <div>
+                              <dt>Creado</dt>
+                              <dd>
+                                {o.createdAt.toISOString().slice(0, 10)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>Entrega</dt>
+                              <dd>{o.due ?? "Sin fecha"}</dd>
+                            </div>
+                            <div>
+                              <dt>Total</dt>
+                              <dd>{money(sum, o.currency)}</dd>
+                            </div>
+                            <div>
+                              <dt>Cobrado</dt>
+                              <dd>{money(paid, o.currency)}</dd>
+                            </div>
+                            <div>
+                              <dt>Pendiente</dt>
+                              <dd>
+                                {sum === null
+                                  ? "Por valorar"
+                                  : money(sum > paid ? sum - paid : 0n, o.currency)}
+                              </dd>
+                            </div>
+                          </dl>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </WorkModal>
               ) : (
                 "—"
