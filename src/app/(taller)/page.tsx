@@ -10,9 +10,10 @@ import {
   CalendarClock,
   ArrowUpRight,
 } from "lucide-react";
-import { today } from "@/lib/orders";
+import { today, currencies } from "@/lib/orders";
+import { SellerExport } from "@/components/seller-export";
 export default async function Home() {
-  await currentUser();
+  const user = await currentUser();
   const [counts, late, rows, upcoming] = await Promise.all([
     db.order.groupBy({ by: ["status"], _count: true }),
     db.order.count({
