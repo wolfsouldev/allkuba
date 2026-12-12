@@ -3410,3 +3410,17 @@ header {
   font-weight: 650;
   font-size: 14px;
 }
+
+/* Pedido: la tabla va primero y ocupa todo el ancho; el resumen queda debajo. */
+.order-workspace:not(.order-workspace-edit) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.order-workspace:not(.order-workspace-edit) .order-summary {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+.order-workspace:not(.order-workspace-edit) .order-summary-body {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-items: start;
+}
