@@ -912,7 +912,7 @@ function lineCommission(i: {
   commissionFixed?: string;
 }): Commission {
   return {
-    kind: i.commissionKind ?? "PERCENT",
+    kind: i.commissionKind ?? "FIXED",
     bps: i.commissionBps ?? 0,
     minor: amount(i.commissionFixed) ?? 0n,
   };
