@@ -3207,3 +3207,16 @@ header {
   flex: 1 1 220px;
   color: var(--dim);
 }
+.order-grid-wrap {
+  max-height: min(58dvh, 620px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.order-grid {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
