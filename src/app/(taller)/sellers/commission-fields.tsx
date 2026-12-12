@@ -5,7 +5,7 @@ import { commissionKinds, type CommissionKind } from "@/lib/commission";
 
 /** Elige cómo se calcula la comisión y pide solo el dato que corresponde. */
 export function CommissionFields({
-  kind: initial = "PERCENT",
+  kind: initial = "FIXED",
   pct = "0",
   fixed = "",
 }: {
