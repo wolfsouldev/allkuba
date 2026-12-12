@@ -890,7 +890,7 @@ export function OrderForm({
               ? "Guardando…"
               : initial
                 ? "Guardar cambios"
-                : "Revisar pedido"}{" "}
+                : "Crear pedido"}{" "}
             <ArrowRight size={17} aria-hidden />
           </button>
           {!initial && (
