@@ -3305,3 +3305,26 @@ header {
 .order-grid tbody[data-open] .og-row td {
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
+.og-extra > td {
+  padding: 0;
+  background: var(--ground);
+}
+.og-extra-body {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+.og-extra-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+.og-extra-fields label {
+  font-size: 12px;
+}
+.og-hint {
+  font-size: 12px;
+  color: var(--dim);
+  align-self: center;
+}
